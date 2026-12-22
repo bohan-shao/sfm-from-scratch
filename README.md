@@ -12,7 +12,15 @@ Recover camera trajectories and coloured 3D point clouds from overlapping phone 
 
 ## Interactive viewer
 
-Explore the fire hydrant (44 poses) or the twin tables (140 poses from three video clips). Drag to orbit, scroll or pinch to zoom, and Shift-drag to pan. Switch between sparse and dense points, or hide the cameras to inspect the surface. Click a camera, scrub the timeline or press play to see the cloud from each estimated pose.
+Choose a scene in the [viewer](https://bohan-shao.github.io/sfm-from-scratch/).
+
+- **Fire hydrant** · Switch between sparse and dense reconstruction from 44 poses. Use ↻ to rotate automatically or ⛶ for full screen.
+- **Twin tables** · Enable **Compare tracks** in the display panel. Toggle P3P, DLT and EPnP to locate the breaks in the DLT trajectory. P3P drives the perspective preview and timeline. The three clips are ordered from low to high.
+- **Room** · Compare the 15 estimated camera centres with synthetic ground truth. Mean position error after similarity alignment was 0.0014 scene units.
+
+The [registration table](results/registration.csv) covers three scenes. [Video tracks](docs/scenes/tables.csv) and [synthetic tracks](docs/scenes/room.csv) contain anonymous frame numbers and aligned coordinates. The [export script](scripts/compare_poses.py) fits a similarity transform to shared registered cameras and uses the P3P viewer frame as the reference. Overlap measures geometric agreement in this frame. It cannot establish absolute campus pose accuracy. Each line connects consecutive registered frames within a clip. The conventional trajectory view connects registered views in order.
+
+Drag to orbit, scroll or pinch to zoom, and Shift-drag to pan. Switch between sparse and dense points, or hide the cameras to inspect the surface. Click a camera, scrub the timeline or press play to see the cloud from each estimated pose.
 
 The main viewport uses an orthographic projection. The selected camera uses its estimated orientation, focal length and image aspect ratio to reproject the points. Gaps are expected in low-texture regions. The three table trajectories have separate colours and no connecting lines between clips. Playback advances through registered views in capture order at a fixed rate.
 
@@ -24,7 +32,14 @@ To serve the included viewer locally, run `python -m http.server 8000 --director
 uv run python scripts/export_viewer.py outputs/object docs/scenes/hydrant
 ```
 
-This replaces the first scene's local preview. For multiple clips, use filenames like `c1_00001.jpg` and `c2_00001.jpg` with the `--clips` flag.
+To compare poses in a separate local export, pass the camera file for the reference model and each comparison run in the same image naming convention.
+
+```bash
+uv run python scripts/export_viewer.py outputs/p3p docs/scenes/tables --clips
+uv run python scripts/compare_poses.py docs/scenes/tables.json outputs/p3p/cameras.json dlt=outputs/dlt/cameras.json epnp=outputs/opencv/cameras.json
+```
+
+The hydrant command replaces the first scene's local preview. For multiple clips, use filenames like `c1_00001.jpg` and `c2_00001.jpg` with the `--clips` flag.
 
 ## Where the pose solver matters
 

@@ -93,3 +93,23 @@ input[type=checkbox]:checked:before{background:#133238;transform:translateX(14px
  .layers button{padding:0 5px}.sample{font-size:10px}
 }
 @media(max-width:375px){.timeline{gap:5px;padding:0 7px}.scrub div{display:block}#counter{display:block}.group button{font-size:12px;padding:0 7px}aside section{padding:14px 9px}.zoom button{padding:0}.hint{left:56%}}
+.brand{border:0;padding:0}
+[hidden]{display:none!important}
+#workspace:fullscreen,#workspace.expanded{width:100vw;height:100dvh;position:fixed;inset:0;z-index:10;background:var(--bg)}
+#compare{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);min-width:min(93%,470px);padding:10px 15px;border-radius:10px;background:#0b121df2;border:1px solid #384450;text-align:center}
+#tracks{display:flex;align-items:center;justify-content:space-evenly;gap:9px}
+#tracks label{display:flex;align-items:center;gap:6px;font:12px var(--mono);cursor:pointer;white-space:nowrap}
+#tracks input{accent-color:currentColor}
+#trackNote{margin:8px 0 0;font-size:11px;color:#b5c3d3}
+#compare:not([hidden])~.hint{display:none}
+#switch{color:var(--mint);font-weight:600}
+#spin[aria-pressed=true]{color:var(--mint)}
+@media(max-width:1000px){nav button{padding:0 9px}}
+@media(max-width:760px){
+ nav button{gap:5px;padding:0 3px}
+ #compare{bottom:5px;width:97%;padding:9px 5px}
+ #tracks{gap:1px}#tracks label{font-size:10px;gap:3px}#trackNote{font-size:10px}
+ .zoom{right:7px}.tools{left:7px}.tools button{padding:0 8px}
+ .zoom button{width:25px;font-size:17px}
+}
+@media(max-width:370px){nav small{display:none}.tools button{padding:0 5px}.zoom button{width:21px}}

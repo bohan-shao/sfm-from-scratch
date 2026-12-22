@@ -95,7 +95,19 @@ function overlay() {
   const ctx=setupCanvas('overlay');
   const path=$('path').checked, frusta=$('frusta').checked;
   hit=meta.poses.map(p=>project(p.c));
-  if(path || frusta) {
+  if (comparing()) {
+    for (const [name,track] of Object.entries(meta.tracks)) {
+      if (!$('track-'+name).checked) continue;
+      const ink=inks[name];
+      track.forEach((v,i)=>{
+        const pos=project(v.c), prev=track[i-1];
+        if(prev && v.i===prev.i+1 && !meta.cuts.includes(v.i))
+          line(ctx,[project(prev.c),pos],ink,name==='p3p'?4:1.4);
+        circle(ctx,pos,name==='p3p'?3.6:2.1,ink);
+      });
+    }
+    circle(ctx,hit[index],5,gold);
+  } else if(path || frusta) {
     meta.poses.forEach((p,i)=>{
       const ink=color[p.group];
       if(path && i && p.group===meta.poses[i-1].group) {
@@ -147,9 +159,9 @@ function request(stage=false,pov=false) {
   if(!pending) pending=requestAnimationFrame(draw);
 }
 function preset(name='Orbit') {
-  zoom=1; panX=panY=0;
-  yaw=name==='Orbit' ? (scene==="tables" ? -0.45 : 1.88) : 0;
-  pitch={Orbit:scene==="tables" ? .36 : .19,Top:Math.PI/2,Side:0}[name];
+  zoom=scene==='room' ? 1.32 : 1; panX=panY=0;
+  yaw=name==='Orbit' ? (scene==='room' ? 2.42 : scene==='tables' ? -0.45 : 1.88) : 0;
+  pitch={Orbit:scene==='room' ? .55 : scene==='tables' ? .36 : .19,Top:Math.PI/2,Side:0}[name];
   state('view',name); request(true);
 }
 function choose(i) {
@@ -159,7 +171,7 @@ function choose(i) {
   $('counter').textContent=(index+1)+' / '+meta.poses.length;
   $('pose').textContent='#'+String(index+1).padStart(3,'0');
   const group=meta.poses[index].group;
-  $('track').textContent=scene==='tables' ? 'Clip '+(group+1)+' / 3' : 'Camera trajectory';
+  $('track').textContent=scene==='tables' ? ['Low','Middle','High'][group]+' · P3P' : 'Camera trajectory';
   $('track').style.color=scene==='tables' ? color[group] : '';
   request(false,true);
 }
@@ -179,7 +191,9 @@ function play() {
 async function load(next,mode) {
   const id=++generation;
   stop();
-  if (next!==scene || !meta) {
+  stopSpin();
+  const changed = next!==scene || !meta;
+  if (changed) {
     index=0; scene=next; preset();
     for(const id of ['ground','cloud','overlay','pov']) $(id).width=1;
     for(const id of ['views','error','total','sample','counter','pose','track']) $(id).textContent='—';
@@ -195,7 +209,7 @@ async function load(next,mode) {
       if(!response.ok) throw new Error(response.status+' '+url);
       return response;
     };
-    const [data,buf]=await Promise.all([get(base+'.json').then(r=>r.json()),
+    const [data,buf]=await Promise.all([get(base+'.json?v=2').then(r=>r.json()),
       get(base+'.'+layer+'.bin').then(r=>r.arrayBuffer())]);
     if (id!==generation) return;
     const n=data[layer].shown;
@@ -209,6 +223,7 @@ async function load(next,mode) {
       bytes[4*i+2]=rgb[3*i+2]; bytes[4*i+3]=255;
     }
     cloud={points,colors}; meta=data;
+    if(changed) setupTracks();
     $('views').textContent=data.poses.length+' / '+data.images;
     $('error').textContent=data.error.toFixed(3)+' px';
     $('total').textContent=count(data[layer].total);
@@ -289,4 +304,52 @@ surface.onkeydown=e=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 new ResizeObserver(()=>request(true)).observe($('stage'));
+const inks={p3p:'#4cdbc9',dlt:'#ff796e',epnp:'#bf9aff',gt:'#ffd68f'};
+const trackLabels={p3p:'P3P',dlt:'DLT',epnp:'EPnP',gt:'Ground truth'};
+function comparing(){return meta.tracks && $('showTracks').checked;}
+function setupTracks(){
+  for (const key of ['path','frusta']) $(key).disabled=false;
+  $('switch').hidden=!meta.tracks;
+  $('showTracks').checked=false;
+  $('compare').hidden=true;
+  $('tracks').replaceChildren();
+  if(!meta.tracks) return;
+  for (const [name,track] of Object.entries(meta.tracks)) {
+    const label=document.createElement('label'), box=document.createElement('input');
+    box.type='checkbox'; box.id='track-'+name;
+    box.checked=name!=='epnp'; box.onchange=()=>request();
+    label.style.color=inks[name];
+    label.append(box,trackLabels[name]+' '+track.length+'/'+meta.images);
+    $('tracks').append(label);
+  }
+  $('trackNote').textContent=scene==='room' ? 'Aligned poses · mean position error 0.0014 scene units' :
+    'Aligned on shared cameras · gaps mark missing views or clip boundaries';
+}
+$('showTracks').onchange=()=>{
+  $('compare').hidden=!comparing();
+  if (comparing()) {preset('Top'); stopSpin();}
+  for (const key of ['path','frusta']) $(key).disabled=!!comparing();
+  request();
+};
+let spin=0, previous=0;
+function stopSpin(){
+  cancelAnimationFrame(spin);spin=0;
+  $('spin').setAttribute('aria-pressed','false');
+}
+$('spin').onclick=()=>{
+  if(spin) return stopSpin();
+  $('spin').setAttribute('aria-pressed','true');
+  previous=performance.now();
+  function tick(t){yaw+=Math.min(60,t-previous)*.00038;previous=t;request(true);spin=requestAnimationFrame(tick);}
+  spin=requestAnimationFrame(tick);
+};
+for (const el of [surface,$('reset'),...many('[data-view]')]) el.addEventListener('pointerdown',stopSpin);
+$('full').onclick=async()=>{
+  if(document.fullscreenElement) return document.exitFullscreen();
+  if ($('workspace').requestFullscreen) {
+    try {await $('workspace').requestFullscreen();return;} catch {}
+  }
+  $('workspace').classList.toggle('expanded');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpin();});
 load(scene,layer);

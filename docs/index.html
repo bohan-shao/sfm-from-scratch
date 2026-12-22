@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#0c1117">
 <title>SfM Explorer · Bohan Shao</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script defer src="viewer.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="viewer.js?v=2"></script>
 </head>
 <body>
 <header>
-  <div class="brand"><svg width="33" height="35" viewBox="0 0 34 36" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M17 2 32 10.5V26L17 34 2 26V10.5Z M2 10.5 17 19 32 10.5 M17 19V34"/><path d="m9 15 15-9m-15 0 15 9" stroke-dasharray="2 2"/><path d="M6 21v3l7 4" stroke-width="2.8"/></g></svg>SfM Explorer</div>
-  <nav aria-label="Reconstruction"><button data-scene="hydrant" aria-pressed="true"><small>01</small>Fire hydrant</button><button data-scene="tables" aria-pressed="false"><small>02</small>Twin tables</button></nav>
+  <a href="https://bohan-shao.github.io/" class="brand"><svg width="33" height="35" viewBox="0 0 34 36" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M17 2 32 10.5V26L17 34 2 26V10.5Z M2 10.5 17 19 32 10.5 M17 19V34"/><path d="m9 15 15-9m-15 0 15 9" stroke-dasharray="2 2"/><path d="M6 21v3l7 4" stroke-width="2.8"/></g></svg>SfM Explorer</a>
+  <nav aria-label="Reconstruction"><button data-scene="hydrant" aria-pressed="true"><small>01</small>Fire hydrant</button><button data-scene="tables" aria-pressed="false"><small>02</small>Twin tables</button><button data-scene="room" aria-pressed="false"><small>03</small>Room</button></nav>
   <div class="by">Bohan Shao <a href="https://github.com/bohan-shao/sfm-from-scratch" target="_blank" rel="noopener">GitHub <span>↗</span></a></div>
 </header>
 <main>
@@ -24,9 +24,15 @@
         <button data-view="Orbit" aria-pressed="true">Orbit</button><button data-view="Top">Top</button><button data-view="Side">Side</button>
       </div>
       <div class="zoom group">
+        <button id="spin" aria-label="Auto rotate" title="Auto rotate" aria-pressed="false">↻</button>
+        <button id="full" aria-label="Full screen" title="Full screen">⛶</button>
         <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
         <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
         <button id="reset" aria-label="Reset view" title="Reset view (Home)"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M3 3v5h5 M3 8a7 7 0 1 1 1 7"/></svg></button>
+      </div>
+      <div id="compare" hidden>
+        <div id="tracks"></div>
+        <p id="trackNote"></p>
       </div>
       <div id="status" role="status">Loading point cloud…</div>
       <div class="hint"><span>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Shift + drag to pan</span><b>Drag to orbit &nbsp; · &nbsp; Pinch to zoom</b></div>
@@ -53,6 +59,7 @@
       <label>Point size <input id="size" type="range" min="0.5" max="2.5" step="0.1" value="1"></label>
       <label>Camera path <input type="checkbox" id="path" checked></label>
       <label>Camera frustums <input type="checkbox" id="frusta" checked></label>
+      <label id="switch" hidden>Compare tracks <input type="checkbox" id="showTracks"></label>
       <label>Ground grid <input type="checkbox" id="grid" checked></label>
     </section>
     <section id="inspector">

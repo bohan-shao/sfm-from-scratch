@@ -1,0 +1,10 @@
+scene,solver,registered,total,mean_reprojection_px
+photo4,dlt,65,68,0.5992
+photo4,p3p,67,68,0.6908
+photo4,opencv,68,68,0.6995
+multiring,dlt,44,98,0.5124
+multiring,p3p,85,98,0.5258
+multiring,opencv,85,98,0.5351
+video,dlt,67,145,0.5476
+video,p3p,140,145,0.5571
+video,opencv,140,145,0.5599
