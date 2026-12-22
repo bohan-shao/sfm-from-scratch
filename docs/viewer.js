@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const many = selector => document.querySelectorAll(selector);
-const color = ['#60eadc', '#83b5ff', '#ce9afa'], gold = '#ffca65';
+const color = ['#ffffff', '#bbbbbb', '#909090'], selectedInk = '#fff';
 let scene = 'hydrant', layer = 'dense', meta, cloud, index = 0, generation = 0;
 let yaw, pitch, scale, ox, oy, zoom, width, height, ratio, right, down, toward;
 let hit = [], timer = 0, pending = 0, dirty = true, stageDirty = true;
@@ -74,7 +74,7 @@ function ground() {
   const ctx=setupCanvas('ground');
   if (!$('grid').checked) return;
   const gradient=ctx.createRadialGradient(ox,oy,0,ox,oy,scale*2);
-  gradient.addColorStop(0,'#87afc43f'); gradient.addColorStop(1,'#87afc400');
+  gradient.addColorStop(0,'#bbbbbb3f'); gradient.addColorStop(1,'#bbbbbb00');
   const z=meta.floor-.04;
   for(let i=-16;i<=16;i++) {
     const u=i/8;
@@ -82,14 +82,14 @@ function ground() {
     line(ctx,[project([-2,u,z]),project([2,u,z])],gradient,.8);
   }
 }
-function frustum(ctx, pose, ink, selected) {
+function frustum(ctx, pose, ink, selected, outline=0) {
   const origin=project(pose.c);
   const length=selected ? .18 : (scene==='tables' ? .049 : .074);
   const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y]) =>
     project(pose.c.map((v,i)=>v+length*(pose.r[2][i]+
       pose.r[0][i]*x*pose.fov[0]+pose.r[1][i]*y*pose.fov[1]))));
-  for(const p of corners) line(ctx,[origin,p],ink,selected?1.65:1);
-  line(ctx,[...corners,corners[0]],ink,selected?1.8:1);
+  for(const p of corners) line(ctx,[origin,p],ink,selected?1.65+outline:1);
+  line(ctx,[...corners,corners[0]],ink,selected?1.8+outline:1);
 }
 function overlay() {
   const ctx=setupCanvas('overlay');
@@ -103,29 +103,34 @@ function overlay() {
         const pos=project(v.c), prev=track[i-1];
         if(prev && v.i===prev.i+1 && !meta.cuts.includes(v.i))
           line(ctx,[project(prev.c),pos],ink,name==='p3p'?4:1.4);
-        circle(ctx,pos,name==='p3p'?3.6:2.1,ink);
+        marker(ctx,pos,name,ink);
       });
     }
-    circle(ctx,hit[index],5,gold);
+    circle(ctx,hit[index],7,'#fff');
+    circle(ctx,hit[index],5,'#111');
+    circle(ctx,hit[index],2,selectedInk);
   } else if(path || frusta) {
     meta.poses.forEach((p,i)=>{
       const ink=color[p.group];
       if(path && i && p.group===meta.poses[i-1].group) {
-        line(ctx,[hit[i-1],hit[i]],'#08121790',3);
+        line(ctx,[hit[i-1],hit[i]],'#000000b0',3);
         line(ctx,[hit[i-1],hit[i]],ink,1.5);
       }
       if(frusta && i!==index) frustum(ctx,p,ink+'ad',false);
       if(path) circle(ctx,hit[i],2.1,ink);
     });
     const p=hit[index];
-    if(frusta) frustum(ctx,meta.poses[index],gold,true);
-    circle(ctx,p,10,'#ffbc412e'); circle(ctx,p,5,'#141820'); circle(ctx,p,3.6,gold);
+    if(frusta) {
+      frustum(ctx,meta.poses[index],'#000',true,2.4);
+      frustum(ctx,meta.poses[index],selectedInk,true);
+    }
+    circle(ctx,p,10,'#ffffff44'); circle(ctx,p,5,'#101010'); circle(ctx,p,3.6,selectedInk);
   } else hit=[];
   const origin=width>600?[52,height-52]:[32,height-35];
   const r=width>600?23:14;
   ctx.font='10px monospace'; ctx.textAlign='center';
   ['X','Y','Z'].forEach((label,i)=>{
-    const ink=['#fa8e83','#75dec0','#88b9ff'][i];
+    const ink=['#fff','#c6c6c6','#a0a0a0'][i];
     const at=k=>[origin[0]+right[i]*k,origin[1]+down[i]*k];
     if(Math.hypot(right[i],down[i])<.2) return;
     line(ctx,[origin,at(r)],ink,1.5);
@@ -304,7 +309,18 @@ surface.onkeydown=e=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 new ResizeObserver(()=>request(true)).observe($('stage'));
-const inks={p3p:'#4cdbc9',dlt:'#ff796e',epnp:'#bf9aff',gt:'#ffd68f'};
+const inks={p3p:'#fff',dlt:'#bdbdbd',epnp:'#929292',gt:'#cdcdcd'};
+const symbols={p3p:'●',dlt:'▲',epnp:'■',gt:'◆'};
+function marker(ctx,pos,name,ink){
+  const [x,y]=pos;
+  ctx.beginPath();
+  if(name==='p3p') ctx.arc(x,y,3.4,0,2*Math.PI);
+  else if(name==='dlt'){ctx.moveTo(x,y-4);ctx.lineTo(x+4,y+3);ctx.lineTo(x-4,y+3);}
+  else if(name==='gt'){ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);}
+  else ctx.rect(x-2.8,y-2.8,5.6,5.6);
+  ctx.closePath();ctx.fillStyle=ink;ctx.fill();
+  ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.stroke();
+}
 const trackLabels={p3p:'P3P',dlt:'DLT',epnp:'EPnP',gt:'Ground truth'};
 function comparing(){return meta.tracks && $('showTracks').checked;}
 function setupTracks(){
@@ -318,8 +334,12 @@ function setupTracks(){
     const label=document.createElement('label'), box=document.createElement('input');
     box.type='checkbox'; box.id='track-'+name;
     box.checked=name!=='epnp'; box.onchange=()=>request();
-    label.style.color=inks[name];
-    label.append(box,trackLabels[name]+' '+track.length+'/'+meta.images);
+    const symbol=document.createElement('span');
+    symbol.className='symbol';
+    symbol.setAttribute('aria-hidden','true');
+    symbol.style.color=inks[name];
+    symbol.textContent=symbols[name];
+    label.append(box,symbol,trackLabels[name]+' '+track.length+'/'+meta.images);
     $('tracks').append(label);
   }
   $('trackNote').textContent=scene==='room' ? 'Aligned poses · mean position error 0.0014 scene units' :
