@@ -1,0 +1,68 @@
+# Default parameters of the SfM pipeline (mirrors sfm/config.py).
+# Copy this file per experiment, or override single values with --set key=value.
+
+# --- image loading / intrinsics ---
+max_image_size: 1600        # longest image side after resizing (pixels)
+focal_px: null              # force focal length in original-image pixels
+focal_35mm: null            # force 35mm-equivalent focal length (video frames have no EXIF)
+default_focal_factor: 1.2   # fallback without EXIF: f = factor * max(width, height)
+
+# --- features ---
+sift_n_features: 8000
+sift_contrast_threshold: 0.04  # lower (e.g. 0.01) for weak texture or compressed video frames
+root_sift: true
+
+# --- matching ---
+matching_mode: exhaustive   # exhaustive | sequential (for ordered video frames)
+sequential_overlap: 10
+ratio_test: 0.8
+cross_check: true
+num_workers: 4
+
+# --- two-view geometric verification ---
+f_ransac_threshold: 1.5     # Sampson distance (pixels)
+h_ransac_threshold: 4.0     # homography transfer error (pixels)
+ransac_confidence: 0.999
+ransac_max_iters: 2000
+min_pair_inliers: 30
+
+# --- initial pair selection ---
+init_min_inliers: 100
+init_max_h_ratio: 0.8       # H-inliers / F-inliers; high = planar scene or pure rotation
+init_min_points: 50
+init_min_median_angle: 3.0  # degrees
+init_max_pairs_to_try: 30
+
+# --- registration / triangulation ---
+pnp_solver: p3p             # p3p (own) | dlt (own, fails on coplanar points) | opencv (EPnP baseline for ablation)
+pnp_ransac_threshold: 4.0   # pixels
+pnp_min_inliers: 25
+max_reproj_error: 4.0       # pixels
+min_tri_angle: 1.5          # degrees
+
+# --- bundle adjustment ---
+ba_growth: 1.3              # global BA once #registered images grew by this factor (1 = every image, 0 = end only)
+ba_max_nfev: 30
+ba_final_max_nfev: 100
+ba_loss: soft_l1            # linear | soft_l1 | huber | cauchy | arctan
+ba_loss_scale: 2.0          # pixels
+ba_refine_focal: false      # refine one focal length per physical camera
+ba_refine_focal_min_images: 5
+
+# --- dense reconstruction (multi-view stereo; run_sfm.py --dense or scripts/densify.py) ---
+dense_max_image_size: 1600  # resolution of the depth maps
+dense_neighbors: 2          # stereo partners per view
+dense_min_angle: 3.0        # triangulation-angle range of stereo partners (degrees)
+dense_max_angle: 20.0
+dense_block_size: 5         # SGBM matching window (odd)
+dense_uniqueness: 10        # SGBM uniqueness ratio (%)
+dense_min_texture: 3.0      # min local intensity std (grey levels) for a pixel to get a depth
+dense_max_disparities: 512
+dense_check_views: 6        # neighbouring views for the geometric consistency check
+dense_min_consistent: 2     # keep a depth if this many neighbouring depth maps agree
+dense_depth_tolerance: 0.01 # relative depth difference counted as agreement
+dense_roi_scale: 1.0        # keep points within this factor x camera-ring radius (0 = off)
+dense_stride: 2             # pixel stride when turning depth maps into points
+dense_voxel_px: 1.5         # de-duplication voxel in pixels at the median depth (0 = off)
+
+seed: 0

@@ -1,0 +1,8 @@
+# Overrides for the four low-texture NTU captures. Other values use SfMConfig defaults.
+# Adapt the 35 mm equivalent focal length when using a different camera or crop.
+sift_contrast_threshold: 0.01
+focal_35mm: 29
+ba_refine_focal: true
+pnp_min_inliers: 15
+min_pair_inliers: 20
+min_tri_angle: 1.0
