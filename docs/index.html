@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1117">
+<title>SfM Explorer · Bohan Shao</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="33" height="35" viewBox="0 0 34 36" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M17 2 32 10.5V26L17 34 2 26V10.5Z M2 10.5 17 19 32 10.5 M17 19V34"/><path d="m9 15 15-9m-15 0 15 9" stroke-dasharray="2 2"/><path d="M6 21v3l7 4" stroke-width="2.8"/></g></svg>SfM Explorer</div>
+  <nav aria-label="Reconstruction"><button data-scene="hydrant" aria-pressed="true"><small>01</small>Fire hydrant</button><button data-scene="tables" aria-pressed="false"><small>02</small>Twin tables</button></nav>
+  <div class="by">Bohan Shao <a href="https://github.com/bohan-shao/sfm-from-scratch" target="_blank" rel="noopener">GitHub <span>↗</span></a></div>
+</header>
+<main>
+  <section id="workspace" aria-label="Interactive 3D viewer">
+    <div id="stage">
+      <canvas id="ground"></canvas><canvas id="cloud"></canvas>
+      <canvas id="overlay" tabindex="0" aria-label="Drag to orbit, scroll or pinch to zoom, Shift-drag to pan. Use arrow keys to rotate and Home to reset."></canvas>
+      <div class="tools group" aria-label="View presets">
+        <button data-view="Orbit" aria-pressed="true">Orbit</button><button data-view="Top">Top</button><button data-view="Side">Side</button>
+      </div>
+      <div class="zoom group">
+        <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+        <button id="reset" aria-label="Reset view" title="Reset view (Home)"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M3 3v5h5 M3 8a7 7 0 1 1 1 7"/></svg></button>
+      </div>
+      <div id="status" role="status">Loading point cloud…</div>
+      <div class="hint"><span>Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Shift + drag to pan</span><b>Drag to orbit &nbsp; · &nbsp; Pinch to zoom</b></div>
+    </div>
+    <div class="timeline">
+      <div class="transport">
+        <button id="prev" aria-label="Previous camera" title="Previous camera">❮</button>
+        <button id="play" aria-label="Play trajectory" title="Play trajectory"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><path d="M5 2.5 18 10 5 17.5Z"/></svg></button>
+        <button id="next" aria-label="Next camera" title="Next camera">❯</button>
+      </div>
+      <div class="scrub"><div><label id="track" for="time">Camera trajectory</label><output id="counter"></output></div><input type="range" id="time" min="0" max="43" value="0" aria-label="Selected camera"></div>
+      <select id="speed" aria-label="Playback speed"><option>0.5×</option><option selected>1×</option><option>2×</option></select>
+    </div>
+  </section>
+  <aside>
+    <section class="summary">
+      <h2>Reconstruction</h2>
+      <dl><dt>Registered views</dt><dd id="views">—</dd><dt>Mean reprojection error</dt><dd id="error">—</dd><dt>Source points</dt><dd id="total">—</dd></dl>
+    </section>
+    <section class="layers">
+      <h2>Display</h2>
+      <div class="group"><button data-layer="dense" aria-pressed="true">Dense</button><button data-layer="sparse">Sparse</button></div>
+      <div class="sample" id="sample"></div>
+      <label>Point size <input id="size" type="range" min="0.5" max="2.5" step="0.1" value="1"></label>
+      <label>Camera path <input type="checkbox" id="path" checked></label>
+      <label>Camera frustums <input type="checkbox" id="frusta" checked></label>
+      <label>Ground grid <input type="checkbox" id="grid" checked></label>
+    </section>
+    <section id="inspector">
+      <h2><span class="dot"></span>Selected camera <span id="pose"></span></h2>
+      <div id="preview"><canvas id="pov" aria-label="Point cloud projected from the selected camera"></canvas></div>
+      <div class="caption">Point cloud from the selected pose</div>
+    </section>
+  </aside>
+</main>
+<noscript>JavaScript is required to explore this 3D reconstruction.</noscript>
+</body></html>
