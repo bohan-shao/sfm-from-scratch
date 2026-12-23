@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const many = selector => document.querySelectorAll(selector);
-const color = ['#ffffff', '#bbbbbb', '#909090'], selectedInk = '#fff';
+const color = ['#60eadc', '#83b5ff', '#ce9afa'], selectedInk = '#ffca65';
 let scene = 'hydrant', layer = 'dense', meta, cloud, index = 0, generation = 0;
 let yaw, pitch, scale, ox, oy, zoom, width, height, ratio, right, down, toward;
 let hit = [], timer = 0, pending = 0, dirty = true, stageDirty = true;
@@ -74,7 +74,7 @@ function ground() {
   const ctx=setupCanvas('ground');
   if (!$('grid').checked) return;
   const gradient=ctx.createRadialGradient(ox,oy,0,ox,oy,scale*2);
-  gradient.addColorStop(0,'#bbbbbb3f'); gradient.addColorStop(1,'#bbbbbb00');
+  gradient.addColorStop(0,'#87afc43f'); gradient.addColorStop(1,'#87afc400');
   const z=meta.floor-.04;
   for(let i=-16;i<=16;i++) {
     const u=i/8;
@@ -124,17 +124,17 @@ function overlay() {
       frustum(ctx,meta.poses[index],'#000',true,2.4);
       frustum(ctx,meta.poses[index],selectedInk,true);
     }
-    circle(ctx,p,10,'#ffffff44'); circle(ctx,p,5,'#101010'); circle(ctx,p,3.6,selectedInk);
+    circle(ctx,p,10,'#ffbc412e'); circle(ctx,p,5,'#101010'); circle(ctx,p,3.6,selectedInk);
   } else hit=[];
   const origin=width>600?[52,height-52]:[32,height-35];
   const r=width>600?23:14;
   ctx.font='10px monospace'; ctx.textAlign='center';
   ['X','Y','Z'].forEach((label,i)=>{
-    const ink=['#fff','#c6c6c6','#a0a0a0'][i];
+    const ink=['#fa8e83','#75dec0','#88b9ff'][i];
     const at=k=>[origin[0]+right[i]*k,origin[1]+down[i]*k];
     if(Math.hypot(right[i],down[i])<.2) return;
     line(ctx,[origin,at(r)],ink,1.5);
-    ctx.fillStyle=ink; ctx.fillText(label,...at(r+9).map((v,j)=>v+j*3));
+    ctx.fillStyle='#fff'; ctx.fillText(label,...at(r+9).map((v,j)=>v+j*3));
   });
 }
 let panX=0,panY=0;
@@ -177,7 +177,7 @@ function choose(i) {
   $('pose').textContent='#'+String(index+1).padStart(3,'0');
   const group=meta.poses[index].group;
   $('track').textContent=scene==='tables' ? ['Low','Middle','High'][group]+' · P3P' : 'Camera trajectory';
-  $('track').style.color=scene==='tables' ? color[group] : '';
+  $('track').style.setProperty('--track-ink',color[group]);
   request(false,true);
 }
 function stop() {
@@ -309,7 +309,7 @@ surface.onkeydown=e=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 new ResizeObserver(()=>request(true)).observe($('stage'));
-const inks={p3p:'#fff',dlt:'#bdbdbd',epnp:'#929292',gt:'#cdcdcd'};
+const inks={p3p:'#4cdbc9',dlt:'#ff796e',epnp:'#bf9aff',gt:'#ffd68f'};
 const symbols={p3p:'●',dlt:'▲',epnp:'■',gt:'◆'};
 function marker(ctx,pos,name,ink){
   const [x,y]=pos;
